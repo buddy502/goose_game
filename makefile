@@ -1,9 +1,10 @@
+MAIN  = window.goose # temporary main file
 GOOSE = goose
-SRC   = main.goose
+SRC   = $(wildcard *.goose)
 NAME  = run
 
 CC     = cc
-CFLAGS = -O2
+CFLAGS = -O2 -Wno-attributes
 BUILD  = build/
 WINCC  = /usr/bin/x86_64-w64-mingw32-gcc
 
@@ -13,7 +14,7 @@ $(BUILD):
 	mkdir -p $@
 
 $(BUILD)$(NAME).c: $(SRC) | $(BUILD)
-	$(GOOSE) -o $@ $<
+	$(GOOSE) -o $@ $(MAIN)
 
 $(BUILD)goose_runtime.c: | $(BUILD)
 	$(GOOSE) --emit-runtime $@

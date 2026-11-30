@@ -1,3 +1,17 @@
+/*
+    Refer to -> /usr/x86_64-w64-mingw32/include/
+    for any Windows API functions, structs, or enums.
+
+    All functions from C are used as extern. The operating system's loader finds the file
+    by checking linux operating system, usually /lib or /usr/lib
+    My function locations -> /usr/x86_64-w64-mingw32/include 
+
+    Build: /usr/bin/x86_64-w64-mingw32-gcc is required to build with make
+*/
+
+import glyph;
+import callback;
+
 // Win32 structs: Goose packs fields, so `pad` is written wherever C would pad (64-bit Windows)
 struct WndClass {
     style: u32, pad 4,
@@ -8,15 +22,18 @@ struct WndClass {
 }
 
 struct Msg {
-    hwnd: u64, message: u32, pad 4,
+    hwnd: u64,
     wparam: u64, lparam: i64,
-    time: u32, pt_x: i32, pt_y: i32, pad 4
+    time: u32, pt_x: i32,
+    message: u32,
+    pt_y: i32,
 }
 
 extern "kernel32" {
     // Same C function, two shapes: null (0) means "this exe", a string means "that module"
     fn GetSelfModule(name: u64) -> u64 = "GetModuleHandleA";
     fn GetModule(name: const u8&) -> u64 = "GetModuleHandleA";
+
     fn GetProcAddress(module: u64, name: const u8&) -> u64;
     fn GetProcessHeap() -> u64;
     fn HeapAlloc(heap: u64, flags: u32, bytes: u64) -> u64;
@@ -42,7 +59,6 @@ const SW_SHOW: i32 = 5;
 
 // Returns the window handle, or 0 on failure. Safe to call repeatedly.
 fn create_window(class_name: const u8[:], title: const u8[:], show: i32) -> u64 {
-    // Win32 wants NUL-terminated strings; Goose strings are not
     let cname = str(class_name, "\0");
     let wtitle = str(title, "\0");
 
@@ -82,9 +98,19 @@ fn run_window(hwnd: u64) {
     }
 }
 
+// temporary main function to call create window.
 fn main() {
+    let font_path: u8[>..] = "/usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf";
+    if (!load_font_from_file(font_path)) {
+        print(src_line());
+        E_CODE(Error.GLYPH_LOAD_FAILED, "Failed to load font");
+        return -1;
+    }
+
     let hwnd = create_window("Sample Window Class", "Goose Window", SW_SHOW);
-    if hwnd == 0 { return; }
+    if hwnd == 0 { return -1 ; }
     run_window(hwnd);
+
+    return 0;
 }
 
