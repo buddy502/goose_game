@@ -1,4 +1,4 @@
-MAIN  = window.goose # temporary main file
+MAIN  = main.goose
 GOOSE = goose
 SRC   = $(wildcard *.goose)
 NAME  = run

@@ -97,20 +97,3 @@ fn run_window(hwnd: u64) {
         DispatchMessageA(msg);
     }
 }
-
-// temporary main function to call create window.
-fn main() {
-    let font_path: u8[>..] = "/usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf";
-    if (!load_font_from_file(font_path)) {
-        print(src_line());
-        E_CODE(Error.GLYPH_LOAD_FAILED, "Failed to load font");
-        return -1;
-    }
-
-    let hwnd = create_window("Sample Window Class", "Goose Window", SW_SHOW);
-    if hwnd == 0 { return -1 ; }
-    run_window(hwnd);
-
-    return 0;
-}
-
